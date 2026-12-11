@@ -42,7 +42,7 @@
             :title="getCategoryTitle(category, language.language)"
             :img="category.img"
           />
-          <CafeLanding v-if="category.RUBRO === 'CAFETERIA'" />
+          <CafeLanding v-if="category.RUBRO === 'CAFETERIA'" :takeaway="takeaway" />
           <ProductsList :title="category.RUBRO" :products="category.products" :hidden="hiddenParts" />
         </article>
       </div>
@@ -64,8 +64,8 @@ import { getCategoryTitle } from '~/utils/getTranslates';
 import { sortByOrder } from '~/utils/sortByOrder';
 import { mergeDuplicateProducts } from '~/utils/mergeDuplicateProducts';
 import { fetchMenuOrder } from '~/services/menuOrder/menuOrder.service';
-import { defaultHiddenParts, fetchHiddenProductParts } from '~/services/appConfig/appConfig.service';
-import type { HiddenProductParts } from '~/types/AppConfig';
+import { defaultCartaConfig, fetchCartaConfig } from '~/services/appConfig/appConfig.service';
+import type { CartaTakeaway, HiddenProductParts } from '~/types/AppConfig';
 import { onMounted, onBeforeUnmount, nextTick, watch, ref } from 'vue';
 
 const showFrontCover = ref(true)
@@ -75,7 +75,9 @@ const language = useAppStore()
 const selectedCategory = ref<string | number | null>(null)
 const isLoading = ref(true)
 // Títulos y banners de artículos, y rubros, ocultos desde el admin.
-const hiddenParts = ref<HiddenProductParts>(defaultHiddenParts())
+const hiddenParts = ref<HiddenProductParts>(defaultCartaConfig().hidden)
+// Bloque Take away de Cafetería, editado desde el admin.
+const takeaway = ref<CartaTakeaway>(defaultCartaConfig().takeaway)
 const { t } = useTranslate()
 
 const MENU_ZOOM = 0.8
@@ -89,7 +91,7 @@ const getCategoryProducts = async () => {
       productsResponse,
       imagesProductsResponse,
       menuOrder,
-      hidden
+      cartaConfig
     ] = await Promise.all([
       fetchCategories(3),
       fetchCategoryImages(),
@@ -97,11 +99,13 @@ const getCategoryProducts = async () => {
       fetchProductsImages(),
       // Orden cargado desde el admin. Si falla, la carta queda con su orden por defecto.
       fetchMenuOrder().catch(() => null),
-      // Lo ocultado desde el admin. Si falla, se muestra todo (menos los rubros ocultos por defecto).
-      fetchHiddenProductParts().catch(() => null)
+      // Lo editado desde el admin. Si falla, se muestra todo como siempre (menos los rubros ocultos por defecto).
+      fetchCartaConfig().catch(() => null)
     ])
 
-    hiddenParts.value = hidden ?? defaultHiddenParts()
+    const { hidden, takeaway: takeawayConfig } = cartaConfig ?? defaultCartaConfig()
+    hiddenParts.value = hidden
+    takeaway.value = takeawayConfig
 
     const products = mergeDuplicateProducts(productsResponse)
 

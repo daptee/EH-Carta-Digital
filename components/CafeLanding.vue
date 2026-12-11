@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import type { CartaTakeaway } from '~/types/AppConfig'
+
+// Bloque Take away editable desde el admin (`takeaway` del config de la carta).
+defineProps<{ takeaway: CartaTakeaway }>()
+
 const { t } = useTranslate()
 
 const INGREDIENTS = [
@@ -72,21 +77,6 @@ const SIZES = ['240cc', '180cc', '100cc']
       </div>
     </div>
 
-    <div class="px-[48px] pt-[56px]">
-      <div
-        v-reveal
-        class="flex items-center gap-[34px] overflow-hidden rounded-[28px] border border-gold/32 bg-[linear-gradient(150deg,#241b12,#14100b)] px-[46px] py-[44px]"
-      >
-        <span class="ms flex-none text-[66px] text-gold">takeout_dining</span>
-        <div class="flex-1">
-          <div class="font-display text-[58px] leading-none font-medium text-cream">{{ t('cafeInfo.takeawayTitle') }}</div>
-          <div class="mt-[12px] font-body text-[28px] font-light text-[#cbc6ba]">{{ t('cafeInfo.takeawayBody') }}</div>
-        </div>
-        <div class="flex flex-none items-center gap-[16px] rounded-full border border-gold/40 bg-gold/14 px-[32px] py-[20px]">
-          <span class="ms text-[32px] text-gold">sell</span>
-          <span class="font-body text-[26px] font-normal text-cream">{{ t('cafeInfo.takeawayOffer') }}</span>
-        </div>
-      </div>
-    </div>
+    <TakeawayBanner :takeaway="takeaway" />
   </div>
 </template>
